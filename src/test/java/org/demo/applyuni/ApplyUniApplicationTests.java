@@ -1,4 +1,4 @@
-package org.applyuni.applyuni;
+package org.demo.applyuni;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
