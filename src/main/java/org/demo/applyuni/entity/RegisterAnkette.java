@@ -21,8 +21,10 @@ public class RegisterAnkette {
     private String fathername;
     @Column(name = "email", nullable = false)
     private String email;
+    @Column(name = "passw", nullable = false)
+    private String password;
     @Column(name = "phoneNumber", nullable = false)
-    private int phoneNumber;
+    private String phoneNumber;
     @Column(name = "iin", nullable = false)
     private String iin;
     @Column

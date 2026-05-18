@@ -13,7 +13,8 @@ public class RegisterAnketteDto {
     private String surname;
     private String fathername;
     private String email;
-    private int phoneNumber;
+    private String password;
+    private String phoneNumber;
     private String iin;
     private Role role;
     private LocalDateTime timeOfRegister;

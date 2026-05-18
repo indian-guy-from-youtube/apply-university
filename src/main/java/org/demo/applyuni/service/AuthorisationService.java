@@ -2,6 +2,8 @@ package org.demo.applyuni.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.demo.applyuni.config.JwtService;
+import org.demo.applyuni.dto.Login;
 import org.demo.applyuni.dto.RegisterAnketteDto;
 import org.demo.applyuni.entity.RegisterAnkette;
 import org.demo.applyuni.repository.RegisterRepository;
@@ -16,12 +18,14 @@ import java.time.LocalDateTime;
 public class AuthorisationService {
     private final EmailService emailService;
     private final RegisterRepository registerRepository;
+    private final PasswordService passwordService;
+    private final JwtService jwtService;
     private final JedisPool jedisPool = new JedisPool(new JedisPoolConfig(), "localhost", 6379);
 
     public String getEmail(String email ){
         boolean exists = registerRepository.existsByEmail(email);
         if(exists){
-             return "EXISTS";
+            return "EXISTS";
         }else{
             try(Jedis j = jedisPool.getResource()){
                 j.setex("mail:"+email, 700, email);
@@ -35,14 +39,7 @@ public class AuthorisationService {
     }
     public boolean checkCode(String inputCode){
         String savedCode = emailService.code;
-        if(inputCode.equals(savedCode)){
-            System.out.println("Succes");
-            return true;
-        }
-        else{
-            System.out.println("ne vernyj code");
-            return false;
-        }
+        return inputCode.equals(savedCode);
     }
     public String getMailFromRedis(String email){
         try(Jedis j = jedisPool.getResource()){
@@ -52,9 +49,21 @@ public class AuthorisationService {
             return null;
         }
     }
+    public String login(Login dto){
+        RegisterAnkette user = registerRepository.findByEmail(dto.getEmail());
+        if(user == null){
+            return null;
+        }
+        if(!passwordService.matches(dto.getPassword(), user.getPassword())){
+            return null;
+        }
+        String dbPassw = user.getPassword();
+        return jwtService.generateToken(user.getEmail(), user.getRole().name());
+    }
     @Transactional
     public RegisterAnketteDto createAnkette(RegisterAnketteDto dto){
         String mailFromRedis = getMailFromRedis(dto.getEmail());
+        String hashPassw = passwordService.encode(dto.getPassword());
         if(mailFromRedis == null){
             throw new RuntimeException("Email not verified or not found in Redis");
         }
@@ -63,6 +72,7 @@ public class AuthorisationService {
                 .surname(dto.getSurname())
                 .fathername(dto.getFathername())
                 .email(mailFromRedis)
+                .password(hashPassw)
                 .phoneNumber(dto.getPhoneNumber())
                 .iin(dto.getIin())
                 .role(dto.getRole())

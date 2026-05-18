@@ -1,6 +1,7 @@
 package org.demo.applyuni.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.demo.applyuni.dto.Login;
 import org.demo.applyuni.dto.RegisterAnketteDto;
 import org.demo.applyuni.service.AuthorisationService;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,14 @@ public class AuthorisationController {
     public ResponseEntity<Boolean> codeCheck(@RequestParam String code){
         boolean result = authorisationService.checkCode(code);
         return ResponseEntity.ok(result);
+    }
+    @PostMapping("/login")
+    public  ResponseEntity<String> login(@RequestBody Login dto){
+        String token = authorisationService.login(dto);
+        if (token == null) {
+            return ResponseEntity.status(401).body("Неверный email или пароль");
+        }
+        return ResponseEntity.ok(token);
     }
     @PostMapping("/register")
     public ResponseEntity<RegisterAnketteDto> register(@RequestBody RegisterAnketteDto dto){
